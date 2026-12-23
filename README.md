@@ -47,6 +47,7 @@ infrastructure can migrate to v3.
 | mage_runner_version | mage-runner package version Defaults to latest release version. Can be overridden by exact version or specifying range in [NuGet notation](https://learn.microsoft.com/en-us/nuget/concepts/package-versioning). | `false` | <1.11 |
 | schemas_version | dx-schemas version Defaults to latest release version. Can be overridden by exact version or specifying range in [NuGet notation](https://learn.microsoft.com/en-us/nuget/concepts/package-versioning). | `false` | <1.1 |
 | deploy_yaml_dir | Defaults to `.variant/deploy` for backwards compatibility. This is the place where the YAML files for DX are located. | `false` | .variant/deploy |
+| trivy_version | Trivy version used to scan the deploy YAML for secrets. | `false` | v0.72.0 |
 <!-- action-docs-inputs -->
 <!-- markdownlint-enable line-length -->
 
