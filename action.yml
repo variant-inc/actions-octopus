@@ -58,9 +58,39 @@ inputs:
       This is the place where the YAML files for DX are located.
     required: false
     default: .variant/deploy
+  trivy_version:
+    description: |
+      Trivy version used to scan the deploy YAML for secrets.
+    required: false
+    default: v0.72.0
 runs:
   using: composite
   steps:
+    # setup-trivy is pinned to a commit SHA (v0.3.1) because tags can be moved.
+    - name: Setup Trivy
+      uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567
+      with:
+        version: ${{ inputs.trivy_version }}
+        cache: true
+
+    - name: Scan Deploy YAML for Secrets
+      shell: bash
+      run: |
+        if [ ! -d "$DEPLOY_YAML_DIR" ]; then
+          echo "::error::Deploy YAML directory '$DEPLOY_YAML_DIR' not found"
+          exit 1
+        fi
+        if ! trivy fs "$DEPLOY_YAML_DIR" \
+          --scanners secret \
+          --secret-config "$GITHUB_ACTION_PATH/trivy-secret.yaml" \
+          --exit-code 1 \
+          --quiet; then
+          echo "::error::Secrets found in $DEPLOY_YAML_DIR. Move them to Octopus variables and reference them as #{Variable}. Deployment blocked."
+          exit 1
+        fi
+      env:
+        DEPLOY_YAML_DIR: ${{ inputs.deploy_yaml_dir }}
+
     - name: Set Default Branch
       shell: bash
       run: |
